@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script defer src="analytics.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VIDEO FX — 動画エフェクト集</title>
+<link rel="icon" href="icons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0e10;--panel:#16171b;--line:#2a2c33;--text:#e9e7e2;--mute:#8b8a86;--acc:#ff5b3a;--acc2:#ffd23f}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:"Zen Kaku Gothic New",sans-serif}
+body{min-height:100vh;padding:24px clamp(14px,3vw,40px) 40px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px;border-bottom:1px solid var(--line);padding-bottom:16px}
+h1{font-weight:900;font-size:clamp(26px,4vw,42px);letter-spacing:-.02em;line-height:1}
+h1 span{color:var(--acc)}
+.sub{color:var(--mute);font-size:13px;margin-top:8px}
+.mono{font-family:"JetBrains Mono",monospace}
+.count{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--mute)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:start}
+@media(max-width:980px){.wrap{grid-template-columns:1fr}}
+.stage{position:sticky;top:16px}
+.screen{position:relative;background:#000;border:1px solid var(--line);border-radius:6px;overflow:hidden;aspect-ratio:16/9}
+#gl{width:100%;height:100%;display:block;touch-action:none}
+.badge{position:absolute;left:12px;top:12px;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);padding:6px 10px;border-radius:4px;font-size:12px;pointer-events:none}
+.badge b{color:var(--acc2);margin-right:6px}
+.cmpLabels{position:absolute;bottom:10px;left:0;right:0;display:none;justify-content:space-between;padding:0 12px;font-size:11px;pointer-events:none}
+.cmpLabels span{background:rgba(0,0,0,.6);padding:3px 8px;border-radius:3px}
+.screen.cmp .cmpLabels{display:flex}
+.info{margin-top:14px;display:grid;grid-template-columns:1fr auto;gap:10px 20px;align-items:center}
+.info h2{font-size:22px;font-weight:900}
+.info p{grid-column:1/-1;color:var(--mute);font-size:14px;line-height:1.7}
+.tag{font-size:11px;border:1px solid var(--line);padding:3px 8px;border-radius:99px;color:var(--mute)}
+.controls{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px}
+button,.btn{font:inherit;font-size:13px;background:#24262c;color:var(--text);border:1px solid var(--line);border-radius:4px;padding:8px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+button:hover,.btn:hover{border-color:#555}
+button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.slider{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);flex:1;min-width:200px}
+input[type=range]{flex:1;accent-color:var(--acc)}
+.val{width:36px;text-align:right;color:var(--text)}
+input[type=file]{display:none}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;max-height:calc(100vh - 32px);overflow:auto;position:sticky;top:16px}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.cats button{padding:5px 10px;font-size:12px;border-radius:99px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:#0f1013;border:1px solid var(--line);border-radius:5px;overflow:hidden;cursor:pointer;text-align:left;padding:0;display:block;width:100%;color:var(--text)}
+.card canvas{width:100%;aspect-ratio:16/9;display:block;background:#000}
+.card .t{padding:7px 9px;font-size:12px;display:flex;justify-content:space-between;gap:4px}
+.card .t small{color:var(--mute);font-size:10px}
+.card.active{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.hint{font-size:11px;color:var(--mute);margin-top:12px;line-height:1.6}
+kbd{font-family:"JetBrains Mono",monospace;font-size:10px;border:1px solid var(--line);border-radius:3px;padding:1px 5px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>VIDEO <span>FX</span> 動画エフェクト集</h1>
+    <div class="sub">WebGLシェーダーでリアルタイム処理。自分の動画・画像を読み込んで試せます。</div>
+  </div>
+  <div class="count" id="count"></div>
+</header>
+
+<div class="wrap">
+  <section class="stage">
+    <div class="screen" id="screen">
+      <canvas id="gl" width="960" height="540"></canvas>
+      <div class="badge"><b id="bNo">01</b><span id="bName"></span></div>
+      <div class="cmpLabels"><span>元映像</span><span>エフェクト</span></div>
+    </div>
+    <div class="info">
+      <h2 id="fxName"></h2><span class="tag" id="fxCat"></span>
+      <p id="fxDesc"></p>
+    </div>
+    <div class="controls">
+      <button id="play">⏸ 一時停止</button>
+      <label class="btn" for="file">📁 動画・画像を読み込む</label>
+      <input type="file" id="file" accept="video/*,image/*">
+      <button id="demo">デモ映像</button>
+      <button id="cmp">比較</button>
+      <div class="slider">強さ <input type="range" id="amt" min="0" max="100" value="70"><span class="val mono" id="amtV">70</span></div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="cats" id="cats"></div>
+    <div class="grid" id="grid"></div>
+    <div class="hint"><kbd>←</kbd><kbd>→</kbd> エフェクト切替 ／ <kbd>Space</kbd> 再生・停止 ／ 比較モードでは画面をドラッグして境界を動かせます</div>
+  </aside>
+</div>
+
+<script>
+const FX = [
+ {n:"オリジナル",c:"基本",d:"エフェクトなしの元映像。比較の基準に。",g:`return tex(p);`},
+ {n:"グリッチ",c:"レトロ",d:"映像の一部が横にズレ、色がバラけるデジタル破損風。ミュージックビデオやトランジションの定番。",g:`
+  float b=floor(p.y*22.+floor(t*7.));float n=h(vec2(b,floor(t*11.)));
+  p.x+=(n>1.-.4*a)?(h(vec2(b,floor(t*9.)))-.5)*.25*a:0.;
+  float o=.018*a*(n>.5?1.:-1.);
+  vec3 c=vec3(tex(p+vec2(o,0)).r,tex(p).g,tex(p-vec2(o,0)).b);
+  if(h(vec2(floor(p.y*90.),floor(t*18.)))>1.-.06*a)c=vec3(h(p+fract(t)));
+  return c;`},
+ {n:"VHS",c:"レトロ",d:"ビデオテープ特有の横揺れ、トラッキングノイズ、色のにじみを再現。90年代の空気感に。",g:`
+  p.x+=(h(vec2(floor(p.y*240.),floor(t*30.)))-.5)*.004*a+sin(p.y*30.+t*3.)*.002*a;
+  float tr=smoothstep(0.,.025,abs(fract(p.y*.5-t*.12)-.5));p.x+=(1.-tr)*.03*a;
+  float o=.005*a;vec3 c=vec3(tex(p+vec2(o,0)).r,tex(p).g,tex(p-vec2(o*1.5,0)).b);
+  c=mix(c,vec3(lum(c)),.25*a);c+=(h(p*R+fract(t))-.5)*.14*a+(1.-tr)*.25*a*h(p*R+t);
+  c*=1.-.12*a*(.5+.5*sin(gl_FragCoord.y*1.6));return c;`},
+ {n:"ブラウン管 CRT",c:"レトロ",d:"画面の湾曲・走査線・RGBマスクで昔のテレビ画面に。",g:`
+  vec2 q=p-.5;q*=1.+dot(q,q)*.35*a;p=q+.5;
+  if(p.x<0.||p.x>1.||p.y<0.||p.y>1.)return vec3(0);
+  vec3 c=tex(p);c*=mix(1.,.55+.45*(.5+.5*sin(gl_FragCoord.y*2.2)),a);
+  float m=mod(gl_FragCoord.x,3.);vec3 k=m<1.?vec3(1,.6,.6):m<2.?vec3(.6,1,.6):vec3(.6,.6,1);
+  c*=mix(vec3(1),k,a*.7);c*=1.-dot(q,q)*1.4*a;return c*(1.+.35*a);`},
+ {n:"フィルムグレイン",c:"レトロ",d:"粒子ノイズ・明滅・縦キズで古いフィルム映写機の質感に。",g:`
+  vec3 c=tex(p);c=mix(c,c*vec3(1.05,1.,.9),a);
+  c+=(h(p*R+fract(t*24.)*91.)-.5)*.32*a;
+  c*=1.+(h(vec2(floor(t*24.)))-.5)*.1*a;
+  float x=h(vec2(floor(t*24.),3.));if(abs(p.x-x)<.0015&&h(vec2(floor(t*24.),7.))>.5)c*=1.-.6*a;
+  return c;`},
+ {n:"ライトリーク",c:"光",d:"フィルムカメラの光漏れのような暖色の光がゆらめく。エモい雰囲気づくりに。",g:`
+  vec3 c=tex(p);
+  vec3 l=vec3(1.,.42,.12)*smoothstep(.65,0.,length(p-vec2(.08+.15*sin(t*.5),.85)))
+        +vec3(1.,.15,.45)*smoothstep(.55,0.,length(p-vec2(.95,.25+.2*cos(t*.4))))
+        +vec3(1.,.8,.4)*.35*smoothstep(.4,0.,abs(p.x-.5-.4*sin(t*.3)));
+  return 1.-(1.-c)*(1.-l*a);`},
+ {n:"ブルーム",c:"光",d:"明るい部分から光があふれ出すグロー効果。幻想的・夢っぽい表現に。",g:`
+  vec3 c=tex(p),b=vec3(0);
+  for(int i=-4;i<=4;i++)for(int j=-4;j<=4;j++){vec3 s=tex(p+vec2(i,j)*4./R);b+=max(s-.55,0.);}
+  return c+b/81.*5.*a;`},
+ {n:"ビネット",c:"光",d:"周辺を暗く落として視線を中央に集める。シネマ感の基本テクニック。",g:`
+  vec2 q=(p-.5)*vec2(R.x/R.y,1.);return tex(p)*mix(1.,smoothstep(1.05,.25,length(q)),a);`},
+ {n:"シネマティック",c:"カラー",d:"ティール&オレンジのカラーグレーディング＋シネスコの黒帯で映画風に。",g:`
+  vec3 c=tex(p);float l=lum(c);
+  vec3 g=mix(vec3(0.,.14,.18)+c*vec3(.75,.95,1.),c*vec3(1.15,.95,.75),smoothstep(.15,.85,l));
+  g=(g-.5)*1.12+.5;
+  if(abs(p.y-.5)>.5-.12*a)g=vec3(0);
+  return mix(c,g,a);`},
+ {n:"セピア",c:"カラー",d:"茶色がかった古写真のトーン。回想シーンの定番。",g:`
+  vec3 c=tex(p);vec3 s=vec3(dot(c,vec3(.393,.769,.189)),dot(c,vec3(.349,.686,.168)),dot(c,vec3(.272,.534,.131)));
+  return mix(c,s,a);`},
+ {n:"モノクロ",c:"カラー",d:"白黒化＋コントラスト強調。強さでコントラストが上がります。",g:`
+  float l=lum(tex(p));l=clamp((l-.5)*(1.+a*.8)+.5,0.,1.);return vec3(l);`},
+ {n:"デュオトーン",c:"カラー",d:"明暗を2色に置き換えるポップな配色。SNS広告やポスター風に。",g:`
+  vec3 c=tex(p);vec3 d=mix(vec3(.12,.05,.4),vec3(1.,.55,.38),smoothstep(.05,.95,lum(c)));return mix(c,d,a);`},
+ {n:"ネガ反転",c:"カラー",d:"色を反転させたネガフィルム風。ビートに合わせたフラッシュ演出にも。",g:`vec3 c=tex(p);return mix(c,1.-c,a);`},
+ {n:"ソラリゼーション",c:"カラー",d:"明るい部分だけ反転させる、写真の暗室技法由来のサイケな表現。",g:`
+  vec3 c=tex(p);vec3 s=mix(c,1.-c,step(.5,c))*1.7;return mix(c,s,a);`},
+ {n:"サーモグラフィ",c:"カラー",d:"明るさを温度カメラ風の色に変換。",g:`
+  vec3 c=tex(p);float l=lum(c);
+  vec3 th=l<.25?mix(vec3(0,0,.25),vec3(.45,0,.75),l*4.):l<.5?mix(vec3(.45,0,.75),vec3(1,.05,0),(l-.25)*4.):l<.75?mix(vec3(1,.05,0),vec3(1,.85,0),(l-.5)*4.):mix(vec3(1,.85,0),vec3(1),(l-.75)*4.);
+  return mix(c,th,a);`},
+ {n:"ナイトビジョン",c:"カラー",d:"緑色の暗視スコープ風。ノイズ・走査線・円形マスク付き。",g:`
+  vec3 c=tex(p);float l=lum(c)*1.9;vec3 n=vec3(.15,1.,.25)*l+(h(p*R+fract(t))-.5)*.25;
+  n*=.85+.15*sin(gl_FragCoord.y*2.);n*=smoothstep(.62,.5,length((p-.5)*vec2(R.x/R.y,1.)*.75));
+  return mix(c,n,a);`},
+ {n:"モザイク",c:"スタイライズ",d:"ピクセル化。強さでブロックが大きくなります。ドット絵風にも、ぼかし隠しにも。",g:`
+  vec2 s=(2.+46.*a)/R;return tex((floor(p/s)+.5)*s);`},
+ {n:"ポスタライズ",c:"スタイライズ",d:"色数を減らしてアニメ・版画のようなベタ塗りに。",g:`
+  float l=floor(mix(10.,2.,a));return floor(tex(p)*l+.5)/l;`},
+ {n:"ハーフトーン",c:"スタイライズ",d:"印刷物の網点で表現するアメコミ・新聞風。",g:`
+  float s=4.+12.*a;mat2 r=mat2(.707,-.707,.707,.707),ri=mat2(.707,.707,-.707,.707);
+  vec2 g=r*gl_FragCoord.xy,cl=(floor(g/s)+.5)*s;vec3 c=tex((ri*cl)/R);
+  float rad=sqrt(1.-lum(c))*.72,d=length(g-cl)/s;
+  float ink=1.-smoothstep(rad-.06,rad+.06,d);
+  return mix(vec3(.98,.95,.88),c*.35,ink);`},
+ {n:"ネオンエッジ",c:"スタイライズ",d:"輪郭を検出して光る線に。サイバー・近未来演出に。",g:`
+  vec2 e=1.5/R;
+  float tl=lum(tex(p+vec2(-e.x,e.y))),tc=lum(tex(p+vec2(0,e.y))),tr=lum(tex(p+e)),
+  ml=lum(tex(p-vec2(e.x,0))),mr=lum(tex(p+vec2(e.x,0))),
+  bl=lum(tex(p-e)),bc=lum(tex(p-vec2(0,e.y))),br=lum(tex(p+vec2(e.x,-e.y)));
+  float gx=tr+2.*mr+br-tl-2.*ml-bl,gy=tl+2.*tc+tr-bl-2.*bc-br;float g=length(vec2(gx,gy));
+  vec3 col=mix(vec3(.1,.9,1.),vec3(1.,.2,.8),p.x);
+  return mix(tex(p),col*g*2.2+tex(p)*.05,a);`},
+ {n:"油絵風",c:"スタイライズ",d:"Kuwaharaフィルタで筆のタッチのような塗りに。",g:`
+  const int K=3;vec2 e=(1.+a*1.5)/R;vec3 m[4];vec3 s2[4];
+  for(int k=0;k<4;k++){m[k]=vec3(0);s2[k]=vec3(0);}
+  for(int i=0;i<=K;i++)for(int j=0;j<=K;j++){
+    vec3 c0=tex(p+vec2(-i,-j)*e);m[0]+=c0;s2[0]+=c0*c0;
+    vec3 c1=tex(p+vec2(i,-j)*e);m[1]+=c1;s2[1]+=c1*c1;
+    vec3 c2=tex(p+vec2(-i,j)*e);m[2]+=c2;s2[2]+=c2*c2;
+    vec3 c3=tex(p+vec2(i,j)*e);m[3]+=c3;s2[3]+=c3*c3;}
+  float n=16.,best=1e9;vec3 o=vec3(0);
+  for(int k=0;k<4;k++){vec3 mu=m[k]/n;vec3 v=abs(s2[k]/n-mu*mu);float sv=v.r+v.g+v.b;if(sv<best){best=sv;o=mu;}}
+  return o;`},
+ {n:"RGBずれ",c:"ゆがみ",d:"色収差。中心から外側にかけてRGBが分離し、レンズ感・不穏さを演出。",g:`
+  vec2 d=(p-.5)*.04*a;return vec3(tex(p+d).r,tex(p).g,tex(p-d).b);`},
+ {n:"波ゆがみ",c:"ゆがみ",d:"水面や熱気のように映像がゆらぐ。夢・回想・酔いの表現に。",g:`
+  p.x+=sin(p.y*18.+t*3.)*.02*a;p.y+=cos(p.x*14.+t*2.2)*.015*a;return tex(p);`},
+ {n:"魚眼レンズ",c:"ゆがみ",d:"中心が膨らむバレル歪み。アクションカム・スケートビデオ風。",g:`
+  vec2 q=p-.5;q.x*=R.x/R.y;float r=length(q);q*=mix(1.,.55+r*r*1.5,a);q.x/=R.x/R.y;p=q+.5;
+  if(p.x<0.||p.x>1.||p.y<0.||p.y>1.)return vec3(0);return tex(p);`},
+ {n:"ズームブラー",c:"ゆがみ",d:"中心に向かって放射状にブレる、スピード感・衝撃の演出。",g:`
+  vec3 c=vec3(0);vec2 d=p-.5;for(int i=0;i<28;i++){c+=tex(.5+d*(1.-float(i)/28.*.3*a));}return c/28.;`},
+ {n:"万華鏡",c:"ゆがみ",d:"映像を放射状に折り返して回転させる。強さで分割数が変わります。",g:`
+  vec2 q=p-.5;q.x*=R.x/R.y;float N=floor(3.+a*9.),s=6.28318/N,an=mod(atan(q.y,q.x)+t*.15,s);
+  an=abs(an-s*.5);q=vec2(cos(an),sin(an))*length(q);q.x/=R.x/R.y;return tex(q+.5);`},
+ {n:"ミラー",c:"ゆがみ",d:"左右対称に反転。強さ50%以上で上下も対称に。",g:`
+  p.x=.5-abs(p.x-.5);if(a>.5)p.y=.5+abs(p.y-.5);return tex(p);`}
+];
+
+const head=`precision highp float;uniform sampler2D T;uniform float t,a,S;uniform vec2 R;varying vec2 v;
+vec3 tex(vec2 p){return texture2D(T,clamp(p,0.,1.)).rgb;}
+float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float lum(vec3 c){return dot(c,vec3(.299,.587,.114));}`;
+const main=`void main(){vec3 c=(S>0.&&v.x<S)?tex(v):fx(v);
+ if(S>0.&&abs(v.x-S)<1.5/R.x)c=vec3(1);gl_FragColor=vec4(clamp(c,0.,1.),1);}`;
+
+const cv=document.getElementById('gl');
+const gl=cv.getContext('webgl',{antialias:false});
+const src=document.createElement('canvas');src.width=960;src.height=540;
+const sx=src.getContext('2d');
+
+function sh(type,s){const o=gl.createShader(type);gl.shaderSource(o,s);gl.compileShader(o);
+ if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.log(gl.getShaderInfoLog(o));return o;}
+const vs=sh(gl.VERTEX_SHADER,`attribute vec2 P;varying vec2 v;void main(){v=P*.5+.5;gl_Position=vec4(P,0,1);}`);
+const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+const progs=[];
+function prog(i){if(progs[i])return progs[i];
+ const p=gl.createProgram();gl.attachShader(p,vs);
+ gl.attachShader(p,sh(gl.FRAGMENT_SHADER,head+`vec3 fx(vec2 p){${FX[i].g}}`+main));
+ gl.bindAttribLocation(p,0,'P');gl.linkProgram(p);
+ progs[i]={p,u:{t:gl.getUniformLocation(p,'t'),a:gl.getUniformLocation(p,'a'),S:gl.getUniformLocation(p,'S'),R:gl.getUniformLocation(p,'R')}};
+ return progs[i];}
+const texo=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texo);
+gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+['TEXTURE_WRAP_S','TEXTURE_WRAP_T'].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,gl[k],gl.CLAMP_TO_EDGE));
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+
+// ---- demo scene ----
+const orbs=Array.from({length:14},(_,i)=>({x:Math.random(),y:Math.random()*.6,r:10+Math.random()*34,s:.02+Math.random()*.05,h:(i*37)%360}));
+function scene(T){
+ const W=960,H=540,g=sx.createLinearGradient(0,0,0,H);
+ g.addColorStop(0,'#1b1846');g.addColorStop(.45,'#c2427a');g.addColorStop(.7,'#ff9a52');g.addColorStop(1,'#ffe0a3');
+ sx.fillStyle=g;sx.fillRect(0,0,W,H);
+ sx.fillStyle='#fff3c4';sx.beginPath();sx.arc(W*.5,H*.62+Math.sin(T*.3)*8,95,0,7);sx.fill();
+ sx.fillStyle='rgba(255,243,196,.5)';for(let i=0;i<6;i++)sx.fillRect(W*.5-110,H*.6+i*14+((T*20)%14),220,4);
+ const layers=[['#6a2c70',.25,40,.55],['#3a1d5c',.5,60,.68],['#160f2e',1,80,.82]];
+ layers.forEach(([c,sp,amp,base])=>{sx.fillStyle=c;sx.beginPath();sx.moveTo(0,H);
+  for(let x=0;x<=W;x+=8){const X=x+T*60*sp;sx.lineTo(x,H*base-amp*(Math.sin(X*.006)*.6+Math.sin(X*.017)*.3+Math.sin(X*.041)*.1));}
+  sx.lineTo(W,H);sx.fill();});
+ orbs.forEach(o=>{const x=((o.x+T*o.s)%1.1-.05)*W,y=o.y*H+Math.sin(T+o.h)*12;
+  sx.fillStyle=`hsla(${(o.h+T*20)%360},90%,65%,.75)`;sx.beginPath();sx.arc(x,y,o.r,0,7);sx.fill();});
+ sx.save();sx.translate(W-120,H-120);sx.rotate(T*.8);
+ for(let i=0;i<12;i++){sx.fillStyle=`hsl(${i*30},90%,55%)`;sx.beginPath();sx.moveTo(0,0);sx.arc(0,0,70,i*Math.PI/6,(i+1)*Math.PI/6);sx.fill();}
+ sx.fillStyle='#160f2e';sx.beginPath();sx.arc(0,0,30,0,7);sx.fill();sx.restore();
+ sx.fillStyle='#fff';sx.font='900 92px "Zen Kaku Gothic New",sans-serif';sx.textAlign='left';
+ sx.fillText('SUNSET',48,H-48);
+ sx.font='600 22px "JetBrains Mono",monospace';
+ const f=Math.floor(T*30),tc=[Math.floor(f/108000),Math.floor(f/1800)%60,Math.floor(f/30)%60,f%30].map(n=>String(n).padStart(2,'0')).join(':');
+ sx.fillStyle='rgba(0,0,0,.45)';sx.fillRect(W-230,24,200,38);sx.fillStyle='#fff';sx.fillText(tc,W-218,51);
+ sx.fillStyle='#ff3b3b';sx.beginPath();sx.arc(W-250,43,8+Math.sin(T*6)*1,0,7);if(Math.sin(T*4)>0)sx.fill();
+}
+
+// ---- media ----
+let media=null,mediaUrl=null;
+function drawMedia(){const m=media,mw=m.videoWidth||m.naturalWidth,mh=m.videoHeight||m.naturalHeight;if(!mw)return false;
+ const s=Math.max(960/mw,540/mh),w=mw*s,h=mh*s;sx.fillStyle='#000';sx.fillRect(0,0,960,540);sx.drawImage(m,(960-w)/2,(540-h)/2,w,h);return true;}
+function updateSource(T){if(media){if(!drawMedia())scene(T);}else scene(T);
+ gl.bindTexture(gl.TEXTURE_2D,texo);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);}
+function render(i,T,A,S){const P=prog(i);gl.useProgram(P.p);
+ gl.uniform1f(P.u.t,T);gl.uniform1f(P.u.a,A);gl.uniform1f(P.u.S,S);gl.uniform2f(P.u.R,cv.width,cv.height);
+ gl.viewport(0,0,cv.width,cv.height);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
+
+// ---- UI ----
+let cur=1,amt=.7,playing=true,T=0,last=performance.now(),cmp=false,split=.5,filter='すべて';
+const $=id=>document.getElementById(id);
+const cats=['すべて',...new Set(FX.map(f=>f.c))];
+$('count').textContent=`${FX.length-1} EFFECTS`;
+cats.forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>{filter=c;buildCats();buildGrid();};b.dataset.c=c;$('cats').appendChild(b);});
+function buildCats(){[...$('cats').children].forEach(b=>b.classList.toggle('on',b.dataset.c===filter));}
+const thumbs=[];
+function buildGrid(){$('grid').innerHTML='';FX.forEach((f,i)=>{if(filter!=='すべて'&&f.c!==filter)return;
+ const b=document.createElement('button');b.className='card'+(i===cur?' active':'');b.dataset.i=i;
+ if(!thumbs[i]){thumbs[i]=document.createElement('canvas');thumbs[i].width=240;thumbs[i].height=135;}
+ b.appendChild(thumbs[i]);const t=document.createElement('div');t.className='t';
+ t.innerHTML=`<span>${f.n}</span><small>${String(i).padStart(2,'0')}</small>`;b.appendChild(t);
+ b.onclick=()=>select(i);$('grid').appendChild(b);});}
+function makeThumbs(){updateSource(T);FX.forEach((f,i)=>{render(i,T,.7,0);
+ if(!thumbs[i]){thumbs[i]=document.createElement('canvas');thumbs[i].width=240;thumbs[i].height=135;}
+ thumbs[i].getContext('2d').drawImage(cv,0,0,240,135);});}
+function select(i){cur=(i+FX.length)%FX.length;const f=FX[cur];
+ $('bNo').textContent=String(cur).padStart(2,'0');$('bName').textContent=f.n;
+ $('fxName').textContent=f.n;$('fxCat').textContent=f.c;$('fxDesc').textContent=f.d;
+ document.querySelectorAll('.card').forEach(c=>c.classList.toggle('active',+c.dataset.i===cur));
+ const a=document.querySelector('.card.active');if(a)a.scrollIntoView({block:'nearest',behavior:'smooth'});}
+$('amt').oninput=e=>{amt=e.target.value/100;$('amtV').textContent=e.target.value;};
+function togglePlay(){playing=!playing;$('play').textContent=playing?'⏸ 一時停止':'▶ 再生';
+ if(media&&media.tagName==='VIDEO'){playing?media.play().catch(()=>{}):media.pause();}}
+$('play').onclick=togglePlay;
+$('cmp').onclick=()=>{cmp=!cmp;$('cmp').classList.toggle('on',cmp);$('screen').classList.toggle('cmp',cmp);};
+function setSplit(e){if(!cmp)return;const r=cv.getBoundingClientRect();split=Math.min(.98,Math.max(.02,(e.clientX-r.left)/r.width));}
+let drag=false;cv.addEventListener('pointerdown',e=>{drag=true;setSplit(e);cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(drag)setSplit(e);});cv.addEventListener('pointerup',()=>drag=false);
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;if(mediaUrl)URL.revokeObjectURL(mediaUrl);
+ if(media&&media.tagName==='VIDEO')media.pause();mediaUrl=URL.createObjectURL(f);
+ if(f.type.startsWith('video')){const v=document.createElement('video');v.src=mediaUrl;v.loop=true;v.muted=true;v.playsInline=true;
+  v.onloadeddata=()=>{media=v;if(playing)v.play().catch(()=>{});setTimeout(makeThumbs,150);};}
+ else{const im=new Image();im.onload=()=>{media=im;makeThumbs();};im.src=mediaUrl;}};
+$('demo').onclick=()=>{if(media&&media.tagName==='VIDEO')media.pause();media=null;makeThumbs();};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type!=='range')return;
+ if(e.key==='ArrowRight'){select(cur+1);e.preventDefault();}else if(e.key==='ArrowLeft'){select(cur-1);e.preventDefault();}
+ else if(e.key===' '){togglePlay();e.preventDefault();}});
+
+function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(playing)T+=dt;
+ updateSource(T);render(cur,T,amt,cmp?split:0);requestAnimationFrame(loop);}
+buildCats();T=3;makeThumbs();buildGrid();select(1);requestAnimationFrame(loop);
+document.fonts&&document.fonts.ready.then(()=>makeThumbs());
+</script>
+</body>
+</html>
