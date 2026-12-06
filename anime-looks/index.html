@@ -61,26 +61,26 @@ footer{color:var(--sub);font-size:13px;padding-top:0}
 {
 const D=[
  {t:"手描き牧歌系",ex:"例：ジブリ系",tags:["水彩背景","柔らかい自然光","素朴なキャラ"],
-  s:"hand-painted 2D anime film still, watercolor background, soft natural light, lush green countryside, gentle pastel palette, simple expressive characters, nostalgic warm atmosphere",
-  subj:"girl walking on a hillside road"},
- {t:"光と空の叙情系",ex:"例：新海誠系",tags:["写実的な背景","逆光とフレア","鮮やかな空"],
-  s:"anime film still, hyper-detailed photorealistic background, dramatic sky with glowing clouds, lens flare, sunset light through city, vivid saturated blue and orange, emotional cinematic mood",
-  subj:"student on a train platform"},
- {t:"劇画リアル・SF系",ex:"例：AKIRA、攻殻機動隊",tags:["硬いセル影","サイバーパンク都市","フィルム粒子"],
-  s:"1980s-90s cel animation still, realistic proportions, hard cel shading, gritty cyberpunk megacity at night, neon reflections on wet street, detailed mechanical design, muted dark palette, film grain",
-  subj:""},
+  s:"hand-painted 2D anime film still, watercolor background, soft natural light, gentle pastel palette, simple expressive characters, nostalgic warm atmosphere",
+  f:"hand-painted 2D anime film still, watercolor background, soft natural light, lush green countryside, gentle pastel palette, simple expressive characters, nostalgic warm atmosphere, girl walking on a hillside road --ar 16:9 --niji 6"},
+ {t:"光と空の叙情系",ex:"例：新海誠系",tags:["写実的な背景","逆光とフレア","青と橙の配色"],
+  s:"anime film still, hyper-detailed photorealistic background, strong backlight with lens flare, glowing atmospheric light, vivid saturated blue and orange palette, emotional cinematic mood",
+  f:"anime film still, hyper-detailed photorealistic background, dramatic sky with glowing clouds, lens flare, sunset light through city, vivid saturated blue and orange, emotional cinematic mood, student on a train platform --ar 16:9 --niji 6"},
+ {t:"劇画リアル・SF系",ex:"例：AKIRA、攻殻機動隊",tags:["硬いセル影","ネオン調の光","フィルム粒子"],
+  s:"1980s-90s cel animation still, realistic proportions, hard cel shading, highly detailed linework, neon-tinted lighting, muted dark palette, gritty atmosphere, film grain",
+  f:"1980s-90s cel animation still, realistic proportions, hard cel shading, gritty cyberpunk megacity at night, neon reflections on wet street, detailed mechanical design, muted dark palette, film grain --ar 16:9 --niji 6"},
  {t:"繊細・高密度キャラ系",ex:"例：京都アニメーション系",tags:["光のにじみ","細密な瞳と髪","透明感"],
   s:"modern anime film still, soft bloom lighting, delicate detailed eyes and hair, translucent pastel colors, shallow depth of field, gentle melancholic mood",
-  subj:"quiet classroom bathed in afternoon light"},
- {t:"夏・フラット系",ex:"例：細田守系",tags:["影なしのキャラ","くっきりした線","入道雲"],
-  s:"anime film still, flat shading with almost no shadows on characters, clean bold lines, bright summer daylight, huge cumulonimbus clouds, vivid blue sky, energetic youthful mood",
-  subj:"boy running through a rural town"},
+  f:"modern anime film still, soft bloom lighting, delicate detailed eyes and hair, translucent pastel colors, shallow depth of field, quiet classroom bathed in afternoon light, gentle melancholic mood --ar 16:9 --niji 6"},
+ {t:"夏・フラット系",ex:"例：細田守系",tags:["影なしのキャラ","くっきりした線","明るい昼光の色"],
+  s:"anime film still, flat shading with almost no shadows on characters, clean bold lines, bright high-key daylight colors, vivid saturated palette, energetic youthful mood",
+  f:"anime film still, flat shading with almost no shadows on characters, clean bold lines, bright summer daylight, huge cumulonimbus clouds, vivid blue sky, energetic youthful mood, boy running through a rural town --ar 16:9 --niji 6"},
  {t:"ポップ・グラフィック系",ex:"例：湯浅政明、TRIGGER",tags:["ベタ塗り","大胆なデフォルメ","歪んだパース"],
   s:"experimental anime style, bold flat colors, exaggerated stretchy character poses, dynamic distorted perspective, graphic shapes, psychedelic neon palette, high energy motion",
-  subj:""},
+  f:"experimental anime style, bold flat colors, exaggerated stretchy character poses, dynamic distorted perspective, graphic shapes, psychedelic neon palette, high energy motion --ar 16:9 --niji 6"},
  {t:"90年代セル画レトロ",ex:"レトロアニメ風",tags:["フィルム粒子","あせた色","VHSの質感"],
   s:"1990s retro anime cel still, film grain, slightly faded colors, soft VHS texture, hand-inked lines, city pop vibe",
-  subj:"woman in a convertible at dusk"}
+  f:"1990s retro anime cel still, film grain, slightly faded colors, soft VHS texture, hand-inked lines, city pop vibe, woman in a convertible at dusk --ar 16:9 --niji 6"}
 ];
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const G=document.getElementById('grid');
@@ -92,7 +92,7 @@ G.innerHTML=D.map((d,i)=>`<article class="card">
    <ul class="tags">${d.tags.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
    <div class="pr"><code>${esc(d.s)}</code>
     <div class="btns"><button type="button" class="main" data-i="${i}">スタイルをコピー</button></div></div>
-   ${d.subj?`<details><summary>見本画像の全文プロンプト</summary><code>${esc(d.s)}, ${esc(d.subj)}</code></details>`:''}
+   <details><summary>見本画像の全文プロンプト</summary><code>${esc(d.f)}</code></details>
   </div></article>`).join('');
 G.addEventListener('click',async e=>{
  const b=e.target.closest('button[data-i]');if(!b)return;
