@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script defer src="../analytics.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アニメ映画画風 素材集</title>
+<link rel="icon" href="../icons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32x32.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#121214);--card:light-dark(#fff,#1c1c20);--ink:light-dark(#1b1b1f,#ecebe6);--sub:light-dark(#5d5d66,#a3a2ab);--line:light-dark(#dedad0,#2c2c33);--acc:#f0703a;--code:light-dark(#f1eee6,#0c0c0e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px);max-width:1340px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header.band{padding-bottom:12px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.1;margin:0 0 10px;font-weight:900;text-wrap:balance}
+.lead{color:var(--sub);margin:0;max-width:62ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding-top:12px}
+@media(min-width:980px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card figure{margin:0;aspect-ratio:1456/816;background:#000}
+.card img{width:100%;height:100%;object-fit:cover;display:block}
+.body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.hd{display:flex;gap:12px;align-items:baseline}
+.no{font:400 15px "JetBrains Mono",monospace;color:var(--acc);flex:none}
+.hd h2{font-size:21px;margin:0;line-height:1.3;font-weight:700}
+.ex{font-size:14px;color:var(--sub);margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.tags li{font-size:13px;border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+.pr{position:relative;margin-top:auto}
+.pr code{display:block;background:var(--code);border-radius:10px;padding:14px 14px 56px;font:13.5px/1.6 "JetBrains Mono",monospace;color:var(--ink)}
+.btns{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
+.btns button{font:700 14px "Zen Kaku Gothic New",sans-serif;min-height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btns button.main{background:var(--acc);border-color:var(--acc);color:#fff}
+.btns button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btns button.ok{background:#2f9e5b;border-color:#2f9e5b;color:#fff}
+details{font-size:13px;color:var(--sub)}
+details summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+details code{font:12.5px/1.6 "JetBrains Mono",monospace;overflow-wrap:anywhere}
+footer{color:var(--sub);font-size:13px;padding-top:0}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>アニメ映画の画風 7パターン</h1>
+  <p class="lead">Midjourneyで生成した見本と、被写体を除いた「スタイル部分」のプロンプト。コピーして、先頭に描きたいもの（例：<code>cat sleeping on a windowsill,</code>）を書き足すだけで使えます。</p>
+</header>
+
+<main class="band" style="padding-top:0">
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer class="band">画像はすべてMidjourneyでの生成例です。作品名・監督名ではなく、画風を言葉で説明するプロンプトにしています。</footer>
+
+<script>
+{
+const D=[
+ {t:"手描き牧歌系",ex:"例：ジブリ系",tags:["水彩背景","柔らかい自然光","素朴なキャラ"],
+  s:"hand-painted 2D anime film still, watercolor background, soft natural light, lush green countryside, gentle pastel palette, simple expressive characters, nostalgic warm atmosphere",
+  subj:"girl walking on a hillside road"},
+ {t:"光と空の叙情系",ex:"例：新海誠系",tags:["写実的な背景","逆光とフレア","鮮やかな空"],
+  s:"anime film still, hyper-detailed photorealistic background, dramatic sky with glowing clouds, lens flare, sunset light through city, vivid saturated blue and orange, emotional cinematic mood",
+  subj:"student on a train platform"},
+ {t:"劇画リアル・SF系",ex:"例：AKIRA、攻殻機動隊",tags:["硬いセル影","サイバーパンク都市","フィルム粒子"],
+  s:"1980s-90s cel animation still, realistic proportions, hard cel shading, gritty cyberpunk megacity at night, neon reflections on wet street, detailed mechanical design, muted dark palette, film grain",
+  subj:""},
+ {t:"繊細・高密度キャラ系",ex:"例：京都アニメーション系",tags:["光のにじみ","細密な瞳と髪","透明感"],
+  s:"modern anime film still, soft bloom lighting, delicate detailed eyes and hair, translucent pastel colors, shallow depth of field, gentle melancholic mood",
+  subj:"quiet classroom bathed in afternoon light"},
+ {t:"夏・フラット系",ex:"例：細田守系",tags:["影なしのキャラ","くっきりした線","入道雲"],
+  s:"anime film still, flat shading with almost no shadows on characters, clean bold lines, bright summer daylight, huge cumulonimbus clouds, vivid blue sky, energetic youthful mood",
+  subj:"boy running through a rural town"},
+ {t:"ポップ・グラフィック系",ex:"例：湯浅政明、TRIGGER",tags:["ベタ塗り","大胆なデフォルメ","歪んだパース"],
+  s:"experimental anime style, bold flat colors, exaggerated stretchy character poses, dynamic distorted perspective, graphic shapes, psychedelic neon palette, high energy motion",
+  subj:""},
+ {t:"90年代セル画レトロ",ex:"レトロアニメ風",tags:["フィルム粒子","あせた色","VHSの質感"],
+  s:"1990s retro anime cel still, film grain, slightly faded colors, soft VHS texture, hand-inked lines, city pop vibe",
+  subj:"woman in a convertible at dusk"}
+];
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const G=document.getElementById('grid');
+G.innerHTML=D.map((d,i)=>`<article class="card">
+  <figure><img src="img/${i+1}.webp" alt="${esc(d.t)}の生成例" loading="${i<2?'eager':'lazy'}" width="1456" height="816"></figure>
+  <div class="body">
+   <div class="hd"><span class="no">${String(i+1).padStart(2,'0')}</span><h2>${esc(d.t)}</h2></div>
+   <p class="ex">${esc(d.ex)}</p>
+   <ul class="tags">${d.tags.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+   <div class="pr"><code>${esc(d.s)}</code>
+    <div class="btns"><button type="button" class="main" data-i="${i}">スタイルをコピー</button></div></div>
+   ${d.subj?`<details><summary>見本画像の全文プロンプト</summary><code>${esc(d.s)}, ${esc(d.subj)}</code></details>`:''}
+  </div></article>`).join('');
+G.addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-i]');if(!b)return;
+ const d=D[+b.dataset.i];
+ const label=b.textContent;
+ try{await navigator.clipboard.writeText(d.s);b.textContent='コピーしました'}
+ catch(err){
+  const r=document.createRange();r.selectNodeContents(b.closest('.pr').querySelector('code'));
+  const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='選択しました';
+ }
+ b.classList.add('ok');setTimeout(()=>{b.textContent=label;b.classList.remove('ok')},1600);
+});
+}
+</script>
+</body>
+</html>

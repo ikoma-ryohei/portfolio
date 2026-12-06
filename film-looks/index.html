@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script defer src="../analytics.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>映画ルック素材集</title>
+<link rel="icon" href="../icons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32x32.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#0e0d0c);--card:light-dark(#fff,#181614);--ink:light-dark(#151312,#ece8e2);--mute:light-dark(#6a645d,#9a948c);--line:light-dark(#dcd7cf,#2c2926);--red:light-dark(#c3261b,#ff5a48);--code:light-dark(#efece6,#211f1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header h1{font-size:clamp(32px,5vw,48px);line-height:1.1;margin:0 0 12px;font-weight:900;text-wrap:balance}
+header p{margin:0;color:var(--mute);max-width:60ch}
+.how{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--mute)}
+.how code{font-family:"IBM Plex Mono",monospace;background:var(--code);padding:2px 6px;border-radius:4px;color:var(--ink)}
+.toc{display:flex;gap:8px;overflow-x:auto;margin-top:24px;padding-bottom:4px}
+.toc a{flex:none;text-decoration:none;color:var(--ink);border:1px solid var(--line);padding:8px 14px;border-radius:999px;font-size:14px}
+.toc a:hover{border-color:var(--red);color:var(--red)}
+.list{display:grid;gap:clamp(32px,5vw,56px)}
+.look{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;scroll-margin-top:16px}
+.look img{display:block;width:100%;height:auto;background:#000}
+.body{padding:clamp(16px,3vw,28px);display:grid;gap:14px}
+.head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.num{font-family:"IBM Plex Mono",monospace;color:var(--red);font-size:15px}
+.head h2{margin:0;font-size:24px;line-height:1.2}
+.desc{margin:0;color:var(--mute)}
+.prompt{position:relative;background:var(--code);border-radius:6px;padding:14px 14px 14px 16px;display:flex;gap:12px;align-items:flex-start}
+.prompt code{flex:1;font:14px/1.6 "IBM Plex Mono",monospace;overflow-wrap:anywhere}
+.copy{flex:none;min-height:44px;min-width:84px;padding:0 14px;border:0;border-radius:6px;background:var(--ink);color:var(--bg);font:700 14px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
+.copy:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.copy.ok{background:var(--red);color:#fff}
+.tpl{font-size:13px;color:var(--mute)}
+.tpl summary{cursor:pointer;min-height:32px}
+.tpl code{font-family:"IBM Plex Mono",monospace;overflow-wrap:anywhere}
+@media(max-width:600px){.prompt{flex-direction:column}.copy{width:100%}}
+footer{color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>映画ルック素材集</h1>
+<p>同じ被写体（カフェの窓際に座る女性）で、ルックだけを変えて Midjourney で生成した8パターンです。</p>
+<div class="how"><span>使い方：<code>被写体, </code>の後ろにスタイルを貼り付けます</span></div>
+<nav class="toc" id="toc"></nav>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap list" id="list"></div></main>
+
+<footer class="band" style="padding-top:0"><div class="wrap">全画像は Midjourney で生成。<code>--style raw</code> 付き。</div></footer>
+
+<script>
+{
+const SUBJ='young woman sitting by a window in a small cafe';
+const L=[
+{id:'japan-flat',n:'邦画・TVドラマ風',d:'影が少なく全体が均一に明るい。顔をきれいに見せる、テレビ寄りのルック。',s:'flat even lighting, bright high-key, soft fill light, natural colors, low contrast, everything in focus, Japanese TV drama look --ar 16:9 --style raw'},
+{id:'teal-orange',n:'ハリウッド大作（ティール＆オレンジ）',d:'肌はオレンジ、影は青緑。強いキーライトと浅い被写界深度。',s:'teal and orange color grading, high contrast, strong key light with deep shadows, shallow depth of field, anamorphic lens flare, blockbuster film look --ar 21:9 --style raw'},
+{id:'noir',n:'ローキー・ノワール',d:'画面の大半が影。硬いサイドライトで一部だけを照らす。',s:'at night, low-key lighting, hard side light, most of the frame in shadow, film noir mood, desaturated, moody --ar 21:9 --style raw'},
+{id:'natural',n:'自然光インディー系',d:'窓の光だけで撮ったような、静かで落ち着いた色。',s:'natural window light only, muted earthy colors, soft shadows, quiet atmosphere, indie film look, 35mm --ar 16:9 --style raw'},
+{id:'airy',n:'透明感ハイキー（邦画の青春もの）',d:'白飛び気味で淡い。逆光のにじみで空気感を出す。',s:'overexposed soft light, airy pastel tones, low saturation, hazy backlight, dreamy, Japanese youth film look --ar 16:9 --style raw'},
+{id:'film',n:'フィルム調',d:'粒子感とハレーション、少し褪せた暖色。',s:'shot on 35mm film, visible film grain, halation, warm faded colors, slight vignette --ar 3:2 --style raw'},
+{id:'neon',n:'ネオン夜景',d:'マゼンタとシアンの人工光、雨の反射。',s:'at night, neon lights outside, magenta and cyan glow on her face, rain reflections, high contrast --ar 21:9 --style raw'},
+{id:'bleach',n:'ブリーチバイパス（戦争映画風）',d:'彩度を落とした硬いコントラスト。ざらついて冷たい。',s:'bleach bypass look, desaturated, harsh contrast, gritty texture, cold tones --ar 21:9 --style raw'}
+];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('toc').innerHTML=L.map((x,i)=>`<a href="#${x.id}">${i+1}. ${esc(x.n.replace(/（.*）/,''))}</a>`).join('');
+document.getElementById('list').innerHTML=L.map((x,i)=>`
+<article class="look" id="${x.id}">
+<img src="img/look${i+1}.webp" alt="${esc(x.n)}の生成例" loading="${i<2?'eager':'lazy'}">
+<div class="body">
+<div class="head"><span class="num">${String(i+1).padStart(2,'0')}</span><h2>${esc(x.n)}</h2></div>
+<p class="desc">${esc(x.d)}</p>
+<div class="prompt"><code>${esc(x.s)}</code><button class="copy" data-i="${i}" data-k="s">コピー</button></div>
+<details class="tpl"><summary>生成に使った全文</summary><div class="prompt" style="margin-top:6px"><code>cinematic still, ${esc(SUBJ)}, ${esc(x.s)}</code><button class="copy" data-i="${i}" data-k="f">コピー</button></div></details>
+</div></article>`).join('');
+document.addEventListener('click',async e=>{
+const b=e.target.closest('.copy');if(!b)return;
+const x=L[b.dataset.i];const t=b.dataset.k==='f'?`cinematic still, ${SUBJ}, ${x.s}`:x.s;
+let ok=false;
+try{await navigator.clipboard.writeText(t);ok=true}catch(err){
+const r=document.createRange();r.selectNodeContents(b.previousElementSibling);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);
+try{ok=document.execCommand('copy')}catch(_){}}
+b.textContent=ok?'コピー済み':'選択しました';b.classList.toggle('ok',ok);
+setTimeout(()=>{b.textContent='コピー';b.classList.remove('ok')},1600);
+});
+}
+</script>
+</body>
+</html>
